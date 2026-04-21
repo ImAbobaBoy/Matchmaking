@@ -40,7 +40,8 @@ public sealed class MatchmakingBackgroundService : BackgroundService
         {
             try
             {
-                if (!_workerStateStore.MatchmakingEnabled)
+                if (_workerId > _workerStateStore.TargetMatchmakingWorkersCount 
+                    || !_workerStateStore.MatchmakingEnabled)
                 {
                     await Task.Delay(TimeSpan.FromMilliseconds(CheckEnabledDelay), stoppingToken);
                     continue;

@@ -19,7 +19,7 @@ builder.Services.AddSingleton<IIncomingQueueStore, IncomingQueueStore>();
 builder.Services.AddSingleton<IWorkerStateStore, WorkerStateStore>();
 builder.Services.AddSingleton<ITimeHelper, TimeHelper>();
 
-const int countMmWorkers = 5;
+const int countMmWorkers = 25;
 for (var workerId = 1; workerId <= countMmWorkers; workerId++)
 {
     var currentWorkerId = workerId;
@@ -34,7 +34,7 @@ for (var workerId = 1; workerId <= countMmWorkers; workerId++)
             logger: sp.GetRequiredService<ILogger<MatchmakingBackgroundService>>()));
 }
 
-const int countFqWorkers = 1;
+const int countFqWorkers = 5;
 for (var workerId = 1; workerId <= countFqWorkers; workerId++)
 {
     var currentWorkerId = workerId;
@@ -58,6 +58,16 @@ for (var workerId = 1; workerId <= countMergeWorkers; workerId++)
             incomingQueueStore: sp.GetRequiredService<IIncomingQueueStore>(),
             activePoolStore: sp.GetRequiredService<IActivePoolStore>(),
             logger: sp.GetRequiredService<ILogger<MergeBackgroundService>>()));
+}
+
+const int countMmOrchestrators = 1;
+for (var workerId = 1; workerId <= countMmOrchestrators; workerId++)
+{
+    builder.Services.AddSingleton<IHostedService>(sp =>
+        new MatchmakingWorkersOrchestrator(
+            workerStateStore: sp.GetRequiredService<IWorkerStateStore>(),
+            activePoolStore: sp.GetRequiredService<IActivePoolStore>(),
+            logger: sp.GetRequiredService<ILogger<MatchmakingWorkersOrchestrator>>()));
 }
 
 var app = builder.Build();

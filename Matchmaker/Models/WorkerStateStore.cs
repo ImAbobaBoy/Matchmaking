@@ -8,6 +8,10 @@ public sealed class WorkerStateStore : IWorkerStateStore
 
     private bool _matchmakingEnabled;
     private bool _fillQueueEnabled;
+    private int _targetMatchmakingWorkersCount = 1;
+    
+    // TODO убрать хардкод
+    private const int MaxMatchmakingWorkersCount = 25;
 
     public bool MatchmakingEnabled
     {
@@ -27,6 +31,17 @@ public sealed class WorkerStateStore : IWorkerStateStore
             lock (_sync)
             {
                 return _fillQueueEnabled;
+            }
+        }
+    }
+
+    public int TargetMatchmakingWorkersCount
+    {
+        get
+        {
+            lock (_sync)
+            {
+                return _targetMatchmakingWorkersCount;
             }
         }
     }
@@ -60,6 +75,15 @@ public sealed class WorkerStateStore : IWorkerStateStore
         lock (_sync)
         {
             _fillQueueEnabled = false;
+        }
+    }
+
+    public void SetTargetMatchmakingWorkersCount(int count)
+    {
+        lock (_sync)
+        {
+            // TODO убрать хардкод
+            _targetMatchmakingWorkersCount = Math.Clamp(count, 0, MaxMatchmakingWorkersCount);
         }
     }
 }

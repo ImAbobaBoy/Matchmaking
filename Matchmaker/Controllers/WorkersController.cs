@@ -44,6 +44,17 @@ public sealed class WorkersController : ControllerBase
         });
     }
     
+    [HttpPost("matchmaking/scale")]
+    public IActionResult ScaleMatchmakingWorkers(int workersCount)
+    {
+        _workerStateStore.SetTargetMatchmakingWorkersCount(workersCount);
+
+        return Ok(new
+        {
+            TargetWorkersCount = _workerStateStore.TargetMatchmakingWorkersCount
+        });
+    }
+    
     [HttpPost("fill-queue/start")]
     public IActionResult StartFillingQueue()
     {
@@ -74,5 +85,11 @@ public sealed class WorkersController : ControllerBase
             MatchmakingEnabled = _workerStateStore.MatchmakingEnabled,
             FillQueueEnabled = _workerStateStore.FillQueueEnabled
         });
+    }
+
+    [HttpGet("matchmaking/active-matchmaking-workers-count")]
+    public IActionResult GetActiveMatchmakingWorkersCount()
+    {
+        return Ok(_workerStateStore.TargetMatchmakingWorkersCount);
     }
 }
